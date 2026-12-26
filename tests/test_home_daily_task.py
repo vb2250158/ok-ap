@@ -388,6 +388,69 @@ class TestHomeHarvest(unittest.TestCase):
         task.ui_goto.assert_called_once_with(page_home, interval=1.5)
         self.claim_frames(self.home).send_key.assert_not_called()
 
+    def test_claim_home_ignores_main_and_world_screens_instead_of_closing_building_detail(self):
+        main = _imread(SCREENSHOTS / "screenshot_20260918_224930.png")
+        detail = _imread(SCREENSHOTS / "home_recipes_cooking_shop_all_recipes_0.png")
+        spoofed_main = main.copy()
+        spoofed_main[702:768, 450:506] = detail[702:768, 450:506]
+        world = _imread(Path(__file__).resolve().parent / "fixtures" / "jenga" / "high_sunlit_monkey.png")
+        for name, first in (("spoofed_main", spoofed_main), ("world_3d", world)):
+            with self.subTest(name=name):
+                executor = Mock(frame=first, feature_set=self.templates, pause_start=None)
+                executor.next_frame.return_value = first
+                executor.method.height, executor.method.width = first.shape[:2]
+                executor.device_manager.supported_ratio = 16 / 9
+                task = HomeDailyTask(executor, Mock())
+                elapsed = 0.0
+
+                def replay(frames=(self.home, self.home, self.home)):
+                    nonlocal elapsed
+                    for frame in frames:
+                        elapsed += 0.6
+                        executor.frame = frame
+                        yield frame
+
+                task.active_time = lambda: elapsed
+                task.ui_goto = Mock(return_value=True)
+                task.loop = Mock(side_effect=lambda *args, **kwargs: replay())
+                task.click = Mock()
+                task.send_key = Mock()
+                task.sleep = Mock()
+                claim_home(task)
+                task.send_key.assert_not_called()
+                task.ui_goto.assert_called_once_with(page_home, interval=1.5)
+
+    def test_claim_home_closes_real_building_detail_before_opening_home(self):
+        detail = _imread(SCREENSHOTS / "home_recipes_cooking_shop_all_recipes_0.png")
+        grid = _imread(SCREENSHOTS / "home_buildings_idle.png")
+        executor = Mock(frame=detail, feature_set=self.templates, pause_start=None)
+        executor.next_frame.return_value = detail
+        executor.method.height, executor.method.width = detail.shape[:2]
+        executor.device_manager.supported_ratio = 16 / 9
+        task = HomeDailyTask(executor, Mock())
+        elapsed = 0.0
+
+        def make_iter(seq):
+            def _gen():
+                nonlocal elapsed
+                for frame in seq:
+                    elapsed += 0.6
+                    executor.frame = frame
+                    yield frame
+
+            return _gen()
+
+        loops = iter([(detail, grid), (grid, self.home), (self.home, self.home, self.home)])
+        task.active_time = lambda: elapsed
+        task.ui_goto = Mock(return_value=True)
+        task.loop = Mock(side_effect=lambda *args, **kwargs: make_iter(next(loops)))
+        task.click = Mock()
+        task.send_key = Mock()
+        task.sleep = Mock()
+        claim_home(task)
+        self.assertEqual(task.send_key.call_args_list, [call("esc", after_sleep=0.6)] * 2)
+        task.ui_goto.assert_called_once_with(page_home, interval=1.5)
+
     def test_levelup_closes_across_medal_colors(self):
         medal = self.popup[MEDAL]
         gray = cv2.cvtColor(medal, cv2.COLOR_BGR2GRAY)[:, :, None]

@@ -78,14 +78,7 @@ class HatchCollector:
 
     def _queue_settled(self, frame) -> bool:
         """队列折角到达稳态纵坐标后才视为就绪，避免滑入动画期间错判空位或锁偏篮子位置。"""
-        if frame is None:
-            return False
-        corner = self.task.find_one(
-            FeatureList.home_production_queue,
-            box=self.task.box_of_screen(0.175, 0.65, 0.26, 0.81),
-            threshold=0.8,
-            frame=frame,
-        )
+        corner = self.nav.find_queue_corner(frame, self.building)
         return (
             corner is not None and abs(corner.y / frame.shape[0] - self.QUEUE_CORNER_Y) <= self.QUEUE_CORNER_TOLERANCE
         )
