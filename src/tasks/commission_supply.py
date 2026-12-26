@@ -12,16 +12,11 @@ from pathlib import Path, PureWindowsPath
 import psutil
 import win32gui
 import win32process
+
 from src.core.game_window import local_capture_hwnd
 from src.core.user_data import USER_DATA
 from src.data.feature_list import FeatureList
 from src.data.page import page_main, page_menu
-from src.image.frame_processes import make_hsv_isolator, uid_rect
-from src.image.hsv_config import HSVRange
-from src.interaction.child_session import is_child_session_interaction, is_child_session_window
-from src.interaction.cloud_game import CloudCapture
-from src.tasks.queue_members import ReviewRequired
-
 from src.image.commission_items import (
     bag_candidates,
     on_items_page,
@@ -31,6 +26,11 @@ from src.image.commission_items import (
     removed_last,
     visible_items,
 )
+from src.image.frame_processes import make_hsv_isolator, uid_rect
+from src.image.hsv_config import HSVRange
+from src.interaction.child_session import is_child_session_interaction, is_child_session_window
+from src.interaction.cloud_game import CloudCapture
+from src.tasks.queue_members import ReviewRequired
 
 
 def supports_inventory(task):

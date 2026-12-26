@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from ok import CannotFindException, find_boxes_by_name
+
 from src.combat import Combat
 from src.core.base_game_task import BaseGameTask
 from src.core.detector.ocr_detector import OcrDetector, restore_ocr_slash

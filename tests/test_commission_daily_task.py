@@ -10,10 +10,10 @@ from ok import Box
 from ok.feature.Box import find_boxes_by_name
 from ok.feature.FeatureSet import FeatureSet
 from onnxocr.onnx_paddleocr import ONNXPaddleOcr
+
 from src.config import config
 from src.core.i18n import ensure_mo_compiled
 from src.data.feature_list import FeatureList
-
 from src.data.lang import get_lang_accessor
 from src.tasks.onetime.commission_daily_task import (
     BOARD_POWER_BOX,
@@ -805,6 +805,7 @@ class TestCommissionGoal(unittest.TestCase):
 
     def test_other_locales_and_clients_retain_the_native_path(self):
         from PySide6.QtCore import QLocale
+
         from src.interaction.cloud_game import CloudCapture
 
         win = self.task.executor.device_manager.hwnd_window
