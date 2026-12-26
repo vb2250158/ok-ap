@@ -173,5 +173,138 @@
         "en_US": {"string": ""},
         "ja_JP": {"pattern": "^急熾の(?:障壁|守り)$"},
         "ko_KR": {"string": ""}
+    },
+    "daily_spend": {
+        "zh_CN": {"string": "消耗200点原初之流"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "daily_activity": {
+        "zh_CN": {"string": "日活跃度"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "daily_claim": {
+        "zh_CN": {"string": "领取"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "daily_cost": {
+        "zh_CN": {"string": "领取奖励需消耗30"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "expiry_note": {
+        "zh_CN": {"string": "以特殊技艺封装的原初水滴，纯净却易消散，请善用它。"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "bag": {
+        "zh_CN": {"string": "背包"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "bag_items": {
+        "zh_CN": {"string": "道具"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "timed_droplet": {
+        "zh_CN": {"string": "凝萃原初水滴"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "droplet": {
+        "zh_CN": {"string": "原初水滴"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "power": {
+        "zh_CN": {"string": "原初之流"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "total_stock": {
+        "zh_CN": {"string": "拥有总数"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "owned": {
+        "zh_CN": {"string": "拥有数量"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "ordinary_effect": {
+        "zh_CN": {"pattern": "使用后可恢复60点原初之流[。.]?"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "effect": {
+        "zh_CN": {"pattern": "使用后可恢复60点原初之流[。.]?(?:需留意，(?:此物将在一定时间后消散。)?)?"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "use_item": {
+        "zh_CN": {"string": "使用"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "obtained": {
+        "zh_CN": {"string": "获得"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "close_gain": {
+        "zh_CN": {"string": "点击下方空白处关闭"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "expires": {
+        "zh_CN": {"pattern": "(?:[0-9]+天)?[0-9]+小时(?:[0-9]+分)?|[0-9]+分(?:钟)?"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
+    },
+    "payment": {
+        "zh_CN": {"pattern": "支付|秘虹|星虹|晶石|钻石|充值|购买|兑换|消耗|付费|确认|货币|加购|补足|抽卡|氪|折扣|售价|原价|￥|¥|元"},
+        "zh_TW": {"string": ""},
+        "en_US": {"string": ""},
+        "ja_JP": {"string": ""},
+        "ko_KR": {"string": ""}
     }
 }

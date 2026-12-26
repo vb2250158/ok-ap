@@ -9,6 +9,12 @@
     "ja_JP": "中断時のタスク:",
     "ko_KR": "중단 시 작업:"
   },
+  "仅限本地国服简体中文界面的银光闪闪。先用现有体力，单倍也不够时优先使用一份限时原初水滴。不购买。": {
+    "zh_TW": "僅限本機中國大陸服簡體中文介面的銀光閃閃。先用現有體力，單倍也不夠時優先使用一份限時原初水滴。按日活所需次數結算，不購買。",
+    "en_US": "Local CN client with Simplified Chinese UI, Silver Glimmer only. Use existing stamina first. If a single claim is unaffordable, use one stored drop, expiring first. Stop at the daily target. No purchases.",
+    "ja_JP": "ローカルの中国本土版・簡体字中国語UIの銀の輝きのみ。等倍分のスタミナが足りない場合のみ、期限付きの回復薬を優先して1個使います。デイリー目標を超える周回や購入は行いません。",
+    "ko_KR": "중국 본토 로컬 클라이언트와 중국어 간체 UI에서 은빛 반짝임만 지원합니다. 1회분 스태미나가 부족할 때만 기한이 있는 회복약부터 한 개씩 사용합니다. 일일 목표에 맞춰 정산하며 구매하지 않습니다."
+  },
   "任务结束后将执行情况写入 {folder}": {
     "zh_TW": "任務結束後會將執行結果寫入 {folder}",
     "en_US": "Write the task report to {folder} when finished.",
@@ -26,6 +32,12 @@
     "en_US": "When this is off, the script fights and then turns on in-game auto-battle to collect the rewards.",
     "ja_JP": "オフの場合はスクリプトで戦闘し、クリア後にゲーム内の自動戦闘をオンにして報酬を受け取ります。",
     "ko_KR": "이 옵션을 끄면 스크립트가 전투를 진행하고, 클리어 후 게임 내 자동 전투를 켜서 보상을 수령합니다."
+  },
+  "委托结算尚未核对，请检查体力和日活进度。": {
+    "zh_TW": "委託結算尚未核對，請檢查體力和日活進度。",
+    "en_US": "Commission not verified. Check stamina and daily activity.",
+    "ja_JP": "依頼の精算が未確認です。スタミナと活躍度を確認してください。",
+    "ko_KR": "의뢰 정산이 확인되지 않았습니다. 스태미나와 일일 활약도를 확인하세요."
   },
   "已中止": {
     "zh_TW": "已中止",
@@ -67,6 +79,12 @@
     "zh_TW": "依序領取郵件、每日驚喜盒、日常活躍、每週活躍、大月卡任務及大月卡獎勵。",
     "ja_JP": "メール、デイリーサプライズボックス、デイリーとウィークリーの活躍度報酬、月間カードのミッション報酬と特典を順に受け取ります。"
   },
+  "无法确认日活目标，已停止委托。": {
+    "zh_TW": "無法確認日活目標，已停止委託。",
+    "en_US": "Could not verify the daily target. Commissions stopped.",
+    "ja_JP": "デイリー目標を確認できないため、依頼を停止しました。",
+    "ko_KR": "일일 목표를 확인할 수 없어 의뢰를 중지했습니다."
+  },
   "未处理任务:": {
     "zh_TW": "未處理任務:",
     "en_US": "Unprocessed tasks:",
@@ -90,6 +108,12 @@
     "en_US": "Run once per account. Continue with other tasks while homestead crafting is in progress, then stop when all work is complete.",
     "ja_JP": "各アカウントで1周ずつ実行します。ホームでの製作待ちの間に後続のタスクを進め、すべて完了すると自動で終了します。",
     "ko_KR": "계정마다 한 번씩 실행합니다. 하우징 제작을 기다리는 동안 다음 작업을 진행하고 모든 작업이 끝나면 자동으로 종료합니다."
+  },
+  "每日体力不足时使用库存体力药": {
+    "zh_TW": "每日體力不足時使用庫存體力藥",
+    "en_US": "Use stored stamina items for daily commissions",
+    "ja_JP": "デイリーでスタミナが足りない場合に所持回復薬を使用",
+    "ko_KR": "일일 의뢰 스태미나 부족 시 보유 회복약 사용"
   },
   "每日收菜": {
     "zh_TW": "每日收菜",
@@ -126,6 +150,12 @@
     "en_US": "Unlock auto-battle for this stage first. When the chest dialog appears, the script selects the highest reward multiplier your current stamina allows, up to 3×.",
     "ja_JP": "先にこのステージの自動戦闘を解放してください。宝箱の受け取り画面では、現在のスタミナで選べる最大倍率（最大3倍）で報酬を受け取ります。",
     "ko_KR": "먼저 해당 스테이지의 자동 전투를 해금하세요. 보물 상자 창이 나타나면 현재 스태미나로 받을 수 있는 가장 높은 배율(최대 3배)로 보상을 받습니다."
+  },
+  "请核对委托体力和道具库存，已停止自动操作。": {
+    "zh_TW": "請核對委託體力和道具庫存，已停止自動操作。",
+    "en_US": "Automation stopped. Check stamina and item stock.",
+    "ja_JP": "自動操作を停止しました。スタミナと所持数を確認してください。",
+    "ko_KR": "자동 조작을 중지했습니다. 스태미나와 보유 수량을 확인하세요."
   },
   "选择委托": {
     "zh_TW": "選擇委託",

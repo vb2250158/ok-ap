@@ -5,13 +5,13 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from ok import CannotFindException, find_boxes_by_name
-
 from src.combat import Combat
 from src.core.base_game_task import BaseGameTask
 from src.core.detector.ocr_detector import OcrDetector, restore_ocr_slash
 from src.data.feature_list import FeatureList
 from src.data.page import (
     Page,
+    page_active,
     page_commission_daily_boss,
     page_commission_daily_equipment,
     page_commission_daily_material,
@@ -19,6 +19,7 @@ from src.data.page import (
 )
 from src.icons import Icons
 from src.image.button_detector import ButtonThresholds
+from src.tasks.queue_members import ReviewRequired
 
 # 中文名用于持久化配置，语义键对应 assets/lang/commission.json 的游戏内名称。
 COMMISSION_NAME_KEYS = {
@@ -143,11 +144,13 @@ class CommissionDailyTask(BaseGameTask):
     sub_task_default_config: ClassVar[dict] = {
         "选择委托": "银光闪闪",
         "使用游戏内自动战斗": False,
+        "每日体力不足时使用库存体力药": False,
     }
     # 与 sub_task_default_config 同键的说明文案
     sub_task_config_description: ClassVar[dict] = {
         "选择委托": "活动委托会挑战游戏中当前选中的关卡，请先三星通关。",
         "使用游戏内自动战斗": "关闭时由脚本战斗，通关后开启游戏内自动战斗领取奖励。",
+        "每日体力不足时使用库存体力药": "仅限本地国服简体中文界面的银光闪闪。先用现有体力，单倍也不够时优先使用一份限时原初水滴。不购买。",
     }
     # 与 sub_task_default_config 同键的控件类型
     sub_task_config_type: ClassVar[dict] = {
@@ -245,13 +248,13 @@ class CommissionDailyTask(BaseGameTask):
             if frame is not None and (power := self._read_power(frame, BOARD_POWER_BOX)) is not None:
                 return power
 
-    def _chest_action(self, frame, claim, cost, *, power=None):
+    def _chest_action(self, frame, claim, cost, *, power=None, limit=3):
         """每帧只决定一次点击。展开、选倍数、确认领取分别使用新帧。"""
         if power is None:
             power = self._read_power(frame, CHEST_POWER_BOX)
         if power is None or power < cost:
             return None
-        target = min(3, power // cost)
+        target = min(3, limit, power // cost)
         boxes = self.ocr(box=self.box_of_screen(*CHEST_REWARD_BOX), frame=frame)
         amounts = []
         options = {}
@@ -443,8 +446,12 @@ class CommissionDailyTask(BaseGameTask):
                 self.sleep(0.1)
                 continue
 
-    def run_once(self, previous: EventStage | None = None):
+    def run_once(self, previous: EventStage | None = None, *, limit=None, supply=None):
         stage = self.commission_name
+        if supply is not None and (
+            stage != "银光闪闪" or self._sub_task_cfg("每日体力不足时使用库存体力药") is not True
+        ):
+            raise ReviewRequired(supply.message)
         use_game_auto = self._sub_task_cfg("使用游戏内自动战斗")
         group = self.commission_types[stage]
         key = COMMISSION_NAME_KEYS[group][stage]
@@ -463,13 +470,16 @@ class CommissionDailyTask(BaseGameTask):
         if not use_game_auto:
             self._fight_commission(EVENT_OBJECTIVE_BOX if event else COMMISSION_OBJECTIVE_BOX)
 
+        if limit is not None:
+            return self._finish_commission(use_game_auto and initial_auto, cost, limit=limit, supply=supply)
         self._finish_commission(use_game_auto and initial_auto, cost, event_names=names if event else None)
         return event
 
-    def _finish_commission(self, auto_confirmed, cost, *, event_names=None):
+    def _finish_commission(self, auto_confirmed, cost, *, event_names=None, limit=None, supply=None):
         ctx = vars(self).get("queue_context")
         power_box = EVENT_CHEST_POWER_BOX if event_names else CHEST_POWER_BOX
         submitted_power = None
+        debit = None
         settled = False
         next_return = 0.0
         for frame in self.loop(480):
@@ -493,7 +503,7 @@ class CommissionDailyTask(BaseGameTask):
                 thresholds=COMMISSION_RETURN_BUTTON,
             ):
                 settled = True
-                if ctx:
+                if ctx and limit is None:
                     ctx.pending_review = ""
                 if self.active_time() >= next_return:
                     self.click(box)
@@ -504,18 +514,33 @@ class CommissionDailyTask(BaseGameTask):
                 frame=frame,
                 thresholds=CHEST_CLAIM_BUTTON,
             ):
-                power = self._read_power(frame, power_box)
+                power = self._read_power(frame, power_box) if supply is None else self._daily_counter(frame, power_box)
                 if submitted_power is not None and power is not None and power != submitted_power:
                     settled = True
-                    if ctx:
+                    if ctx and limit is None:
                         ctx.pending_review = ""
                 if (
                     not settled
+                    and (limit is None or submitted_power is None)
                     and power is not None
-                    and (action := self._chest_action(frame, claim, cost, power=power))
+                    and (
+                        action := self._chest_action(
+                            frame, claim, cost, power=power, limit=3 if limit is None else limit
+                        )
+                    )
                 ):
+                    if supply is not None:
+                        supply.authorize_use()
+                        supply.same_role(frame)
+                        if power != supply.before_battle or power < limit * cost:
+                            raise ReviewRequired(supply.message)
+                    if limit is not None and action is claim:
+                        submitted_power = power
+                        debit = min(limit, power // cost) * cost
+                        if ctx:
+                            ctx.pending_review = self.tr("委托结算尚未核对，请检查体力和日活进度。")
                     accepted = self.click(action)
-                    if action is claim and accepted is not False:
+                    if limit is None and action is claim and accepted is not False:
                         submitted_power = power
                         if ctx:
                             ctx.pending_review = self.tr("未能确认活动入口、关卡或体力，已停止委托。")
@@ -527,9 +552,134 @@ class CommissionDailyTask(BaseGameTask):
                         ctx.pending_review = ""
                     return
             elif any(self._ui_page_appear_in_frame(page, frame) for page in COMMISSION_PAGES.values()):
+                if limit is not None:
+                    return debit if settled else None
                 if ctx:
                     ctx.pending_review = ""
                 break
+
+    def _daily_progress(self, supply):
+        from src.tasks.commission_power import read_daily_power
+
+        supply.check()
+        if not self.ui_ensure(page_active):
+            return None
+        return supply.pair(lambda frame: read_daily_power(self, frame))
+
+    def _daily_counter(self, frame, bounds):
+        lines = self.ocr(box=self.box_of_screen(*bounds), frame=frame)
+        if len(lines) != 1 or not 0.95 <= lines[0].confidence <= 1:
+            return None
+        raw = lines[0].name.strip().replace("／", "/")
+        match = re.fullmatch(r"(0|[1-9][0-9]{0,2})\s*/\s*300", restore_ocr_slash(raw, 300))
+        if not match:
+            return None
+        amount = int(match[1])
+        if "/" not in raw and not 30 <= amount <= 300:
+            return None
+        return amount
+
+    def _read_daily_wallet(self, frame):
+        if not self._ui_page_appear_in_frame(page_commission_daily_material, frame):
+            return None
+        if not self._single_challenge_button(frame):
+            return None
+        lang = self.lang.commission
+        title = self.ocr(box=self.box_of_screen(*COMMISSION_TITLE_BOX), frame=frame)
+        if (
+            not lang.silver_glimmer
+            or sum(b.name == lang.silver_glimmer and 0.95 <= b.confidence <= 1 for b in title) != 1
+        ):
+            return None
+        price = self.ocr(box=self.box_of_screen(0.68, 0.52, 0.981, 0.62), frame=frame)
+        if not lang.daily_cost or sum(b.name == lang.daily_cost and 0.95 <= b.confidence <= 1 for b in price) != 1:
+            return None
+        boxes = self.ocr(box=self.box_of_screen(0.8, 0.01, 0.99, 0.072), frame=frame)
+        counters = [b for b in boxes if re.search(r"\d", b.name)]
+        if len(counters) != 1 or not 0.95 <= counters[0].confidence <= 1:
+            return None
+        text = counters[0].name.strip()
+        match = re.fullmatch(r"(0|[1-9][0-9]{0,2})\s*[/／]\s*300", text)
+        if not match:
+            # #111: a corrected slash may justify a natural run, never a dose.
+            restored = re.fullmatch(r"([1-9][0-9]{1,2})/300", restore_ocr_slash(text, 300))
+            if not restored:
+                return None
+            amount = int(restored[1])
+            if not 30 <= amount <= 300 or self._daily_counter(frame, BOARD_POWER_BOX) != amount:
+                return None
+            return amount
+        amount = int(match[1])
+        if amount > 300:
+            # The recovery cap is a denominator. Overflow requires an exact, independent reread.
+            for area in ((0.86, 0.020, 0.920, 0.058), (0.851, 0.0185, 0.929, 0.0648)):
+                lines = self.ocr(box=self.box_of_screen(*area), frame=frame)
+                if (
+                    len(lines) != 1
+                    or lines[0].name != f"{amount}/300"
+                    or not 0.99 <= lines[0].confidence <= 1
+                    or not 0.031 <= lines[0].width / self.width <= 0.060
+                    or not 0.012 <= lines[0].height / self.height <= 0.039
+                ):
+                    return None
+        return amount
+
+    def _run_daily_goal(self):
+        """先用现有体力。每次使用一份后必须重新核对库存、体力与实耗。"""
+        from src.tasks.commission_supply import SupplySession
+
+        supply = SupplySession(self)
+        supply.bind_world()
+        cost = COMMISSION_COSTS[self.commission_type]
+        message = self.tr("委托结算尚未核对，请检查体力和日活进度。")
+        progress = self._daily_progress(supply)
+        while progress and progress.units(cost):
+            supply.check()
+            if not self.ui_ensure(page_commission_daily_material):
+                return False
+            power = supply.pair(self._read_daily_wallet)
+            if power is None:
+                raise ReviewRequired(supply.message)
+            if supply.pending.exists():
+                try:
+                    supply.reconcile(progress, power)
+                except OSError:
+                    # 无法核销时仍以当前体力为准，不覆盖旧记录，不再使用道具。
+                    if power < cost:
+                        self.log_info(supply.message)
+                        self.ui_ensure(page_main)
+                        return False
+            if power < cost:
+                if not supply.replenish(progress, power, cost):
+                    self.log_info(supply.message)
+                    supply.check()
+                    self.ui_ensure(page_main)
+                    return False
+                if not self.ui_ensure(page_commission_daily_material):
+                    raise ReviewRequired(supply.message)
+                balance = supply.pair(self._read_daily_wallet)
+                if not supply.credited(power, balance) or not supply.reconcile(progress, balance):
+                    self.log_info(supply.message)
+                    self.ui_ensure(page_main)
+                    return False
+                power = balance
+            limit = progress.multiplier(cost, power)
+            supply.check()
+            supply.before_battle = power
+            debit = self.run_once(limit=limit, supply=supply)
+            if debit != cost * limit or supply.pair(self._read_daily_wallet) != power - debit:
+                raise ReviewRequired(message)
+            current = self._daily_progress(supply)
+            if not current or not current.advanced(progress, debit):
+                raise ReviewRequired(message)
+            if supply.context:
+                supply.context.pending_review = ""
+            progress = current
+        if progress is None:
+            self.log_info(self.tr("无法确认日活目标，已停止委托。"))
+        supply.check()
+        self.ui_ensure(page_main)
+        return bool(progress and (progress.used >= 200 or progress.score >= 100))
 
     def run(self):
         if self.commission_type == "event":
@@ -538,6 +688,11 @@ class CommissionDailyTask(BaseGameTask):
                 previous = self.run_once(previous)
                 if previous is None:
                     return
+        if self.commission_name == "银光闪闪" and self._sub_task_cfg("每日体力不足时使用库存体力药") is True:
+            from src.tasks.commission_supply import supports_inventory
+
+            if supports_inventory(self):
+                return self._run_daily_goal()
         self.ui_ensure(COMMISSION_PAGES[self.commission_type])
         while self._get_power() >= COMMISSION_COSTS[self.commission_type]:
             self.run_once()

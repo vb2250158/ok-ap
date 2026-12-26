@@ -144,6 +144,63 @@ class CommissionModule(_LangModuleBaseT):
     searing_guard: str
     """急炽之御"""
 
+    daily_spend: str
+    """消耗200点原初之流"""
+
+    daily_activity: str
+    """日活跃度"""
+
+    daily_claim: str
+    """领取"""
+
+    daily_cost: str
+    """领取奖励需消耗30"""
+
+    expiry_note: str
+    """以特殊技艺封装的原初水滴，纯净却易消散，请善用它。"""
+
+    bag: str
+    """背包"""
+
+    bag_items: str
+    """道具"""
+
+    timed_droplet: str
+    """凝萃原初水滴"""
+
+    droplet: str
+    """原初水滴"""
+
+    power: str
+    """原初之流"""
+
+    total_stock: str
+    """拥有总数"""
+
+    owned: str
+    """拥有数量"""
+
+    ordinary_effect: re.Pattern[str]
+    """使用后可恢复60点原初之流[。.]?"""
+
+    effect: re.Pattern[str]
+    """使用后可恢复60点原初之流[。.]?(?:需留意，(?:此物将在一定时间后消散。)?)?"""
+
+    use_item: str
+    """使用"""
+
+    obtained: str
+    """获得"""
+
+    close_gain: str
+    """点击下方空白处关闭"""
+
+    expires: re.Pattern[str]
+    """(?:[0-9]+天)?[0-9]+小时(?:[0-9]+分)?|[0-9]+分(?:钟)?"""
+
+    payment: re.Pattern[str]
+    """支付|秘虹|星虹|晶石|钻石|充值|购买|兑换|消耗|付费|确认|货币|加购|补足|抽卡|氪|折扣|售价|原价|￥|¥|元"""
+
 
 class ExampleModule(_LangModuleBaseT):
     """example — OCR 语言节点（值取自 zh_CN）"""
